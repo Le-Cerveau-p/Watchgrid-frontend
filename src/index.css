@@ -1,0 +1,291 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+@import 'tailwindcss';
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
+}
+
+:root {
+  --background: #08080f;
+  --foreground: #f0eeff;
+  --card: #12121e;
+  --card-foreground: #e8e3ff;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --secondary: #1a1a2e;
+  --secondary-foreground: #c4b8ff;
+  --muted: #1e1e30;
+  --muted-foreground: #7a7a9d;
+  --accent: #a855f7;
+  --accent-foreground: #ffffff;
+  --border: rgba(124, 58, 237, 0.15);
+  --ring: #7c3aed;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+  scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Outfit', sans-serif;
+}
+
+.hero-carousel {
+  position: relative;
+  height: clamp(500px, 40vw, 560px);
+  overflow: hidden;
+}
+
+.hero-carousel__viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hero-carousel__slide {
+  position: absolute;
+  top: 0;
+  height: clamp(460px, 40vw, 560px);
+  border-radius: 1.5rem;
+  background: #1a1a2e;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 700ms ease, opacity 700ms ease;
+}
+
+.hero-carousel__slide--previous {
+  left: -62%;
+  z-index: 1;
+  width: 72%;
+  opacity: 0.4;
+  filter: brightness(0.5);
+}
+
+.hero-carousel__slide--active {
+  left: 7%;
+  z-index: 3;
+  width: 86%;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+}
+
+.hero-carousel__slide--next {
+  left: 90%;
+  z-index: 2;
+  width: 72%;
+  opacity: 0.4;
+  filter: brightness(0.5);
+}
+
+.hero-carousel__side-overlay,
+.hero-carousel__bottom-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.hero-carousel__side-overlay {
+  background: linear-gradient(90deg, rgba(8, 8, 15, 0.6), transparent 25%, transparent 75%, rgba(8, 8, 15, 0.6));
+}
+
+.hero-carousel__bottom-overlay {
+  background: linear-gradient(0deg, var(--background), rgba(8, 8, 15, 0.25) 62%, transparent);
+}
+
+.hero-carousel__content {
+  position: absolute;
+  left: calc(7% + 32px);
+  bottom: 6rem;
+  z-index: 5;
+  width: calc(86% - 64px);
+  max-width: 1120px;
+}
+
+.hero-carousel__controls {
+  position: absolute;
+  left: 50%;
+  bottom: 2rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 768px) {
+  .hero-carousel {
+    height: 520px;
+  }
+
+  .hero-carousel__slide {
+    height: 500px;
+  }
+
+  .hero-carousel__slide--previous {
+    left: -78%;
+  }
+
+  .hero-carousel__slide--active {
+    left: 4%;
+    width: 92%;
+  }
+
+  .hero-carousel__slide--next {
+    left: 86%;
+  }
+
+  .hero-carousel__content {
+    left: calc(4% + 20px);
+    bottom: 6rem;
+    width: calc(92% - 40px);
+  }
+}
+
+/* Hide scrollbars by default, show on hover/scroll */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.3);
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 58, 237, 0.6);
+}
+
+/* Horizontal scroll containers */
+.scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom selection */
+::selection {
+  background: rgba(124, 58, 237, 0.4);
+  color: #fff;
+}
+
+/* Glass card */
+.glass {
+  background: rgba(18, 18, 30, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(124, 58, 237, 0.12);
+}
+
+/* Glow effects */
+.glow-purple {
+  box-shadow: 0 0 20px rgba(124, 58, 237, 0.3), 0 0 40px rgba(124, 58, 237, 0.1);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #a855f7, #7c3aed, #6d28d9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Cinematic overlay */
+.cinematic-overlay {
+  background: linear-gradient(
+    to right,
+    rgba(8, 8, 15, 0.95) 0%,
+    rgba(8, 8, 15, 0.8) 40%,
+    rgba(8, 8, 15, 0.3) 70%,
+    rgba(8, 8, 15, 0.1) 100%
+  );
+}
+
+.cinematic-overlay-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(8, 8, 15, 1) 0%,
+    rgba(8, 8, 15, 0.7) 40%,
+    transparent 100%
+  );
+}
+
+/* Smooth transitions */
+.transition-all-smooth {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Movie card hover */
+.movie-card:hover .movie-card-overlay {
+  opacity: 1;
+}
+.movie-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Star rating */
+.star-filled {
+  color: #f59e0b;
+}
+.star-empty {
+  color: #374151;
+}
+
+/* Skeleton animation */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.skeleton {
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+  background: linear-gradient(90deg, #1a1a2e 25%, #22223d 50%, #1a1a2e 75%);
+  background-size: 200% 100%;
+}
+
+/* Toast */
+@keyframes toast-in {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.toast-enter {
+  animation: toast-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Admin sidebar active */
+.admin-nav-active {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(168, 85, 247, 0.1));
+  border-left: 2px solid #7c3aed;
+}

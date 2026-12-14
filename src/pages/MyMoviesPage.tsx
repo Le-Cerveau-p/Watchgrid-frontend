@@ -1,0 +1,10 @@
+import { useEffect, useState } from "react";
+import MovieCard from "../components/MovieCard";
+import { userApi, toMovie } from "../api/client";
+import type { Movie } from "../data/movies";
+type Tab = "Watched" | "My List" | "Liked" | "Disliked";
+export default function MyMoviesPage() { const [tab, setTab] = useState<Tab>("Watched"); const [movies, setMovies] = useState<Movie[]>([]); const [counts, setCounts] = useState<Record<Tab, number>>({ Watched: 0, "My List": 0, Liked: 0, Disliked: 0 });
+  useEffect(() => { userApi.interactions().then(rows => { const all = rows.map(r => ({ ...toMovie(r.movie), watched: r.watched, liked: r.liked as Movie["liked"], inList: r.in_list })); setMovies(all); setCounts({ Watched: all.filter(m => m.watched).length, "My List": all.filter(m => m.inList).length, Liked: all.filter(m => m.liked === "loved" || m.liked === "liked").length, Disliked: all.filter(m => m.liked === "disliked" || m.liked === "okay").length }); }).catch(console.error); }, []);
+  const filtered = movies.filter(m => tab === "Watched" ? m.watched : tab === "My List" ? m.inList : tab === "Liked" ? ["loved", "liked"].includes(m.liked || "") : ["disliked", "okay"].includes(m.liked || ""));
+  return <div className="min-h-screen pt-24 pb-16 max-w-[1440px] mx-auto px-4 md:px-8"><h1 className="text-3xl font-bold text-white font-['Outfit']">My Movies</h1><p className="text-[var(--muted-foreground)] mt-1 mb-6">Your personal collection from the database.</p><div className="flex gap-1 mb-8 bg-[var(--secondary)] rounded-xl p-1 w-fit">{(Object.keys(counts) as Tab[]).map(t => <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 rounded-lg text-sm ${tab === t ? "bg-[#7c3aed] text-white" : "text-[var(--muted-foreground)]"}`}>{t} ({counts[t]})</button>)}</div>{filtered.length ? <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">{filtered.map(m => <MovieCard key={m.id} movie={m} size="sm" />)}</div> : <p className="text-[var(--muted-foreground)] py-20 text-center">No movies in this section yet.</p>}</div>;
+}
