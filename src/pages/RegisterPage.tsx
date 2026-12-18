@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { MOVIES, GENRES, LANGUAGES } from "../data/movies";
+import { GENRES, LANGUAGES } from "../data/movies";
 import { useAuth } from "../context/AuthContext";
 import { api, movieApi, suggestionApi, toMovie } from "../api/client";
 import type { Movie } from "../data/movies";
@@ -16,7 +16,7 @@ export default function RegisterPage() {
   const [genreFilter, setGenreFilter] = useState("");
   const [selectedGenres, setSelectedGenres] = useState<Set<string>>(new Set());
   const [selectedLangs, setSelectedLangs] = useState<Set<string>>(new Set());
-  const [registrationMovies, setRegistrationMovies] = useState<Movie[]>(MOVIES);
+  const [registrationMovies, setRegistrationMovies] = useState<Movie[]>([]);
   const [directorQuery, setDirectorQuery] = useState("");
   const [actorQuery, setActorQuery] = useState("");
   const [selectedDirectors, setSelectedDirectors] = useState<string[]>([]);

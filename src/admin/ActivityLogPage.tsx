@@ -1,13 +1,15 @@
-import { useState } from "react";
-import { ACTIVITY_LOG } from "../data/movies";
+import { useEffect, useState } from "react";
+import { adminApi, type AdminActivity } from "../api/client";
 
 export default function ActivityLogPage() {
+  const [logs, setLogs] = useState<AdminActivity[]>([]);
+  useEffect(() => { adminApi.activity().then(setLogs).catch(() => setLogs([])); }, []);
   const [search, setSearch] = useState("");
 
-  const filtered = ACTIVITY_LOG.filter((l) =>
+  const filtered = logs.filter((l) =>
     l.action.toLowerCase().includes(search.toLowerCase()) ||
     l.user.toLowerCase().includes(search.toLowerCase()) ||
-    l.target.toLowerCase().includes(search.toLowerCase())
+    String(l.target).toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -35,7 +37,7 @@ export default function ActivityLogPage() {
             <tbody>
               {filtered.map((log) => (
                 <tr key={log.id} className="border-b border-[var(--border)] hover:bg-white/3 transition-colors">
-                  <td className="px-4 py-3 text-xs font-mono text-[var(--muted-foreground)] whitespace-nowrap">{log.timestamp}</td>
+                  <td className="px-4 py-3 text-xs font-mono text-[var(--muted-foreground)] whitespace-nowrap">{new Date(log.timestamp).toLocaleString()}</td>
                   <td className="px-4 py-3 text-sm text-[var(--card-foreground)] whitespace-nowrap">
                     {log.user === "System" ? (
                       <span className="flex items-center gap-1.5">

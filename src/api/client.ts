@@ -144,3 +144,36 @@ export const requestApi = {
   create: (body: object) => api("/api/movie-requests", { method: "POST", body: JSON.stringify(body) }),
   mine: () => api<any[]>("/api/movie-requests/me"),
 };
+
+export type MovieSyncStatus = {
+  state: "idle" | "running" | "completed" | "failed" | "already_running" | string;
+  started_at?: string;
+  completed_at?: string;
+  discovered?: number;
+  added?: number;
+  updated?: number;
+  skipped?: number;
+  movies?: number;
+  dimensions?: number;
+  error_type?: string;
+};
+
+export type AdminStats = { users: number; active_users: number; movies: number; requests: number; comments: number; searches: number; recommendation_events: number };
+export type AdminUser = ApiUser & { created_at: string; updated_at: string; is_active: boolean; watched_count: number; liked_count: number };
+export type AdminMovieRequest = { id: number; user_id: string; title: string; release_year?: number | null; director?: string | null; reason?: string | null; status: string; admin_note?: string | null; created_at: string; updated_at: string };
+export type AdminActivity = { timestamp: string; user: string; action: string; target: string | number };
+
+export const adminApi = {
+  stats: () => api<AdminStats>("/api/admin/stats"),
+  users: () => api<AdminUser[]>("/api/admin/users"),
+  updateUser: (id: string, body: { is_active?: boolean; is_admin?: boolean }) => api(`/api/admin/users/${id}?${new URLSearchParams(body as Record<string, string>)}`, { method: "PATCH" }),
+  deleteUser: (id: string) => api(`/api/admin/users/${id}`, { method: "DELETE" }),
+  movies: () => api<ApiMovie[]>("/api/admin/movies"),
+  createMovie: (body: Partial<ApiMovie>) => api<ApiMovie>("/api/admin/movies", { method: "POST", body: JSON.stringify(body) }),
+  deleteMovie: (id: number) => api(`/api/admin/movies/${id}`, { method: "DELETE" }),
+  requests: () => api<AdminMovieRequest[]>("/api/movie-requests"),
+  updateRequest: (id: number, status: string) => api<AdminMovieRequest>(`/api/movie-requests/${id}?status_value=${encodeURIComponent(status)}`, { method: "PATCH" }),
+  activity: () => api<AdminActivity[]>("/api/admin/activity"),
+  syncMovies: (pages = 1) => api<{ discovered: number; added: number; updated: number; skipped: number; index_rebuild: string }>(`/api/admin/movies/sync?pages=${pages}`, { method: "POST" }),
+  movieSyncStatus: () => api<MovieSyncStatus>("/api/admin/movies/sync/status"),
+};

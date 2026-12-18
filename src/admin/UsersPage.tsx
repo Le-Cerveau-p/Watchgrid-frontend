@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ADMIN_USERS } from "../data/movies";
+import { useEffect, useState } from "react";
+import { adminApi, type AdminUser } from "../api/client";
 
 const STATUS_CLASSES: Record<string, string> = {
   Active: "text-green-400 bg-green-400/10 border-green-400/30",
@@ -8,13 +8,15 @@ const STATUS_CLASSES: Record<string, string> = {
 };
 
 export default function UsersPage() {
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  useEffect(() => { adminApi.users().then(setUsers).catch(() => setUsers([])); }, []);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [page, setPage] = useState(1);
 
-  const filtered = ADMIN_USERS.filter((u) => {
-    const matchQ = u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
-    const matchF = filter === "All" || u.status === filter;
+  const filtered = users.filter((u) => {
+    const matchQ = `${u.display_name} ${u.username}`.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
+    const matchF = filter === "All" || (u.is_active ? "Active" : "Inactive") === filter;
     return matchQ && matchF;
   });
 
@@ -23,7 +25,7 @@ export default function UsersPage() {
       <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
         <div>
           <h1 className="text-3xl font-black text-white font-['Outfit']">Users</h1>
-          <p className="text-sm text-[var(--muted-foreground)] mt-1">{ADMIN_USERS.length} total users</p>
+          <p className="text-sm text-[var(--muted-foreground)] mt-1">{users.length} total users</p>
         </div>
         <button className="px-4 py-2 rounded-xl bg-[#7c3aed] text-white text-sm font-semibold hover:bg-[#6d28d9] transition-colors">
           Export CSV
@@ -61,28 +63,28 @@ export default function UsersPage() {
                 <tr key={user.id} className="border-b border-[var(--border)] hover:bg-white/3 transition-colors">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full object-cover" />
-                      <span className="text-sm text-white font-medium whitespace-nowrap">{user.name}</span>
+                      <img src={user.avatar_url || "https://ui-avatars.com/api/?name=User"} alt={user.display_name} className="w-8 h-8 rounded-full object-cover" />
+                      <span className="text-sm text-white font-medium whitespace-nowrap">{user.display_name}</span>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-[var(--muted-foreground)] whitespace-nowrap">{user.email}</td>
-                  <td className="px-4 py-3 text-sm text-[var(--muted-foreground)] whitespace-nowrap">{user.joined}</td>
-                  <td className="px-4 py-3 text-sm text-white font-mono">{user.watched}</td>
-                  <td className="px-4 py-3 text-sm text-[var(--muted-foreground)] whitespace-nowrap">{user.lastActive}</td>
+                  <td className="px-4 py-3 text-sm text-[var(--muted-foreground)] whitespace-nowrap">{new Date(user.created_at).toLocaleDateString()}</td>
+                  <td className="px-4 py-3 text-sm text-white font-mono">{user.watched_count}</td>
+                  <td className="px-4 py-3 text-sm text-[var(--muted-foreground)] whitespace-nowrap">{new Date(user.updated_at).toLocaleDateString()}</td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${STATUS_CLASSES[user.status]}`}>
-                      {user.status}
+                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${STATUS_CLASSES[user.is_active ? "Active" : "Inactive"]}`}>
+                      {user.is_active ? "Active" : "Inactive"}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <button className="text-xs text-[var(--muted-foreground)] hover:text-white transition-colors px-2 py-1 rounded-lg hover:bg-white/5">View</button>
-                      {user.status === "Active" ? (
-                        <button className="text-xs text-yellow-400 hover:text-yellow-300 transition-colors px-2 py-1 rounded-lg hover:bg-yellow-400/5">Disable</button>
-                      ) : user.status === "Suspended" ? (
-                        <button className="text-xs text-green-400 hover:text-green-300 transition-colors px-2 py-1 rounded-lg hover:bg-green-400/5">Enable</button>
-                      ) : null}
-                      <button className="text-xs text-red-400 hover:text-red-300 transition-colors px-2 py-1 rounded-lg hover:bg-red-400/5">Delete</button>
+                      {user.is_active ? (
+                        <button onClick={() => adminApi.updateUser(user.id, { is_active: false }).then(() => adminApi.users()).then(setUsers)} className="text-xs text-yellow-400 hover:text-yellow-300 transition-colors px-2 py-1 rounded-lg hover:bg-yellow-400/5">Disable</button>
+                      ) : (
+                        <button onClick={() => adminApi.updateUser(user.id, { is_active: true }).then(() => adminApi.users()).then(setUsers)} className="text-xs text-green-400 hover:text-green-300 transition-colors px-2 py-1 rounded-lg hover:bg-green-400/5">Enable</button>
+                      )}
+                      <button onClick={() => { if (window.confirm("Delete this user?")) adminApi.deleteUser(user.id).then(() => adminApi.users()).then(setUsers); }} className="text-xs text-red-400 hover:text-red-300 transition-colors px-2 py-1 rounded-lg hover:bg-red-400/5">Delete</button>
                     </div>
                   </td>
                 </tr>
@@ -93,7 +95,7 @@ export default function UsersPage() {
 
         {/* Pagination */}
         <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--border)]">
-          <p className="text-xs text-[var(--muted-foreground)]">Showing {filtered.length} of {ADMIN_USERS.length} users</p>
+          <p className="text-xs text-[var(--muted-foreground)]">Showing {filtered.length} of {users.length} users</p>
           <div className="flex gap-1">
             {[1, 2, 3].map((p) => (
               <button key={p} onClick={() => setPage(p)} className={`w-7 h-7 rounded-lg text-xs font-semibold transition-all ${page === p ? "bg-[#7c3aed] text-white" : "text-[var(--muted-foreground)] hover:text-white hover:bg-white/5"}`}>
