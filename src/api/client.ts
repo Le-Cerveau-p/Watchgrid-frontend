@@ -101,6 +101,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const movieApi = {
+  filters: () => api<{ genres: string[]; languages: string[] }>("/api/movies/filters"),
   list: (params = "") => api<{ items: ApiMovie[]; total: number }>(`/api/movies${params}`),
   get: (id: string) => api<ApiMovie>(`/api/movies/${id}`),
   similar: (id: string) => api<ApiMovie[]>(`/api/movies/${id}/similar`),
